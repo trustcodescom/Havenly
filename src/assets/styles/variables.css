@@ -1,0 +1,13 @@
+/* FONTS AND DESIGN TOKENS */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+
+  --primary: #252720;
+  --accent: #a58a5b;
+  --background: #ffffff;
+  --muted: #77786f;
+  --border: #eae9e4;
+}

@@ -1,0 +1,672 @@
+/* =========================================
+   RESPONSIVE DESIGN
+   HAVENLY REAL ESTATE
+========================================= */
+
+
+/* =========================================
+   1. HEADER & NAVIGATION
+========================================= */
+
+@media (max-width: 900px) {
+
+  .header-container {
+    padding: 0 22px;
+  }
+
+  .nav {
+    gap: 20px;
+  }
+
+  .header-actions {
+    gap: 15px;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .header-container {
+    height: 72px;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    width: 100%;
+    background: white;
+    padding: 25px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+  }
+
+  .nav.nav-open {
+    display: flex;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+}
+
+
+/* =========================================
+   2. HOME HERO SECTION
+========================================= */
+
+@media (max-width: 768px) {
+
+  .hero {
+    height: 550px;
+  }
+
+  .hero-content {
+    padding: 0 22px;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .hero-content h1 {
+    font-size: 42px;
+  }
+
+  .hero-content p {
+    font-size: 14px;
+  }
+
+  .hero-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .hero-search .search-field {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-search .search-btn {
+    width: 100%;
+  }
+
+}
+
+
+/* =========================================
+   3. FEATURED PROPERTIES
+========================================= */
+
+@media (max-width: 900px) {
+
+  .property-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .featured-properties {
+    padding: 70px 20px;
+  }
+
+  .section-heading h2 {
+    font-size: 32px;
+  }
+
+  .property-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .property-image {
+    height: 240px;
+  }
+
+}
+
+
+/* =========================================
+   4. WHY CHOOSE HAVENLY
+========================================= */
+
+@media (max-width: 900px) {
+
+  .why-choose {
+    gap: 40px;
+  }
+
+  .why-image {
+    height: 450px;
+  }
+
+  .why-content h2 {
+    font-size: 34px;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .why-choose {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 70px 20px;
+  }
+
+  .why-image {
+    height: 350px;
+  }
+
+  .why-content h2 {
+    font-size: 32px;
+  }
+
+}
+
+
+/* =========================================
+   5. STATISTICS SECTION
+========================================= */
+
+@media (max-width: 700px) {
+
+  .stats-section {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 45px 20px;
+    row-gap: 30px;
+  }
+
+  .stat-item:nth-child(2) {
+    border-right: none;
+  }
+
+  .stat-item h2 {
+    font-size: 34px;
+  }
+
+}
+
+
+/* =========================================
+   6. CALL TO ACTION
+========================================= */
+
+@media (max-width: 600px) {
+
+  .cta-section {
+    min-height: 430px;
+    padding: 70px 20px;
+  }
+
+  .cta-content h2 {
+    font-size: 36px;
+  }
+
+  .cta-actions {
+    flex-direction: column;
+  }
+
+  .cta-actions a {
+    width: 100%;
+  }
+
+}
+
+
+/* =========================================
+   7. FOOTER
+========================================= */
+
+@media (max-width: 900px) {
+
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .footer {
+    padding: 60px 22px 25px;
+  }
+
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px 20px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+}
+
+
+/* =========================================
+   8. PROPERTIES PAGE
+========================================= */
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+  .search-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .search-actions {
+    grid-column: 1 / -1;
+  }
+
+  .search-container .search-btn {
+    width: 100%;
+  }
+
+  .property-listings .property-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  /* PROPERTIES HERO */
+
+  .properties-hero {
+    min-height: 260px;
+    padding: 50px 20px;
+  }
+
+
+  /* PROPERTIES SEARCH */
+
+  .properties-search {
+    padding: 25px 5%;
+  }
+
+  .search-container {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .search-field {
+    gap: 8px;
+  }
+
+  .search-field select {
+    padding: 14px 12px;
+  }
+
+  .search-actions {
+    width: 100%;
+    grid-column: auto;
+  }
+
+  .search-container .search-btn {
+    padding: 15px;
+  }
+
+
+  /* PROPERTY LISTINGS */
+
+  .property-listings {
+    padding: 40px 5%;
+  }
+
+
+  /* LISTINGS HEADING */
+
+  .listings-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+  }
+
+  .listings-heading h2 {
+    font-size: 27px;
+  }
+
+
+  /* SORTING */
+
+  .sort-container {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sort-container select {
+    flex: 1;
+    max-width: 220px;
+    min-width: 0;
+  }
+
+
+  /* PROPERTY GRID */
+
+  .property-listings .property-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .property-listings .property-image {
+    height: 230px;
+  }
+
+}
+
+
+/* =========================================
+   9. PROPERTY DETAILS PAGE
+========================================= */
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+  /* DETAILS HERO */
+
+  .details-header {
+    min-height: 320px;
+    padding: 70px 5%;
+  }
+
+  .details-title h1 {
+    font-size: 46px;
+  }
+
+  .details-price {
+    min-width: 200px;
+  }
+
+
+  /* PROPERTY GALLERY */
+
+  .main-property-image {
+    height: 430px;
+  }
+
+
+  /* PROPERTY OVERVIEW */
+
+  .property-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+/* SMALLER TABLETS */
+
+@media (max-width: 768px) {
+
+  .details-header {
+    min-height: 300px;
+    padding: 65px 5%;
+  }
+
+  .details-header-top {
+    gap: 30px;
+  }
+
+  .details-title h1 {
+    font-size: 42px;
+  }
+
+  .details-price {
+    min-width: 170px;
+    padding-left: 20px;
+  }
+
+  .details-gallery {
+    padding: 0 5%;
+    margin-top: 30px;
+  }
+
+  .main-property-image {
+    height: 380px;
+  }
+
+  .property-description,
+  .property-amenities {
+    padding: 0 5%;
+  }
+
+  .agent-section {
+    padding: 0 5%;
+  }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  /* DETAILS HERO */
+
+  .details-header {
+    min-height: auto;
+    padding: 60px 5% 50px;
+  }
+
+  .details-header-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 30px;
+  }
+
+  .details-title {
+    width: 100%;
+  }
+
+  .details-category {
+    font-size: 11px;
+    margin-bottom: 15px;
+  }
+
+  .details-title h1 {
+    font-size: 36px;
+    line-height: 1.25;
+  }
+
+  .details-location {
+    font-size: 14px;
+  }
+
+
+  /* PROPERTY PRICE */
+
+  .details-price {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    padding: 20px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .details-price h2 {
+    font-size: 25px;
+  }
+
+
+  /* PROPERTY GALLERY */
+
+  .details-gallery {
+    padding: 0 5%;
+    margin-top: 25px;
+  }
+
+  .main-property-image {
+    height: 280px;
+    border-radius: 7px;
+  }
+
+  .property-thumbnails {
+    gap: 12px;
+    margin-top: 15px;
+  }
+
+  .thumbnail-btn {
+    flex: 0 0 85px;
+    height: 65px;
+  }
+
+
+  /* PROPERTY OVERVIEW */
+
+  .property-overview {
+    padding: 0 5%;
+    margin-top: 25px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .overview-item {
+    padding: 16px;
+  }
+
+  .overview-item span {
+    font-size: 11px;
+  }
+
+  .overview-item strong {
+    font-size: 14px;
+  }
+
+
+  /* DESCRIPTION */
+
+  .property-description {
+    margin-top: 40px;
+    padding: 0 5%;
+  }
+
+  .property-description > p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+
+  /* AMENITIES */
+
+  .property-amenities {
+    margin-top: 40px;
+    padding: 0 5%;
+  }
+
+  .property-amenities .section-heading h2 {
+    font-size: 24px;
+  }
+
+  .amenities-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .amenity-item {
+    padding: 15px;
+    font-size: 13px;
+    gap: 10px;
+  }
+
+
+  /* AGENT INFORMATION */
+
+  .agent-section {
+    padding: 0 5%;
+    margin-top: 40px;
+  }
+
+  .agent-card {
+    padding: 22px;
+  }
+
+  .agent-information {
+    gap: 14px;
+  }
+
+  .agent-image {
+    width: 65px;
+    height: 65px;
+  }
+
+  .agent-information h3 {
+    font-size: 16px;
+  }
+
+  .agent-contact {
+    margin-top: 20px;
+  }
+
+}
+
+
+/* =========================================
+   10. EXTRA SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+
+  .details-title h1 {
+    font-size: 32px;
+  }
+
+  .details-price h2 {
+    font-size: 23px;
+  }
+
+  .property-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .property-info {
+    padding: 16px;
+  }
+
+  .property-details {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .thumbnail-btn {
+    flex-basis: 75px;
+    height: 60px;
+  }
+
+}

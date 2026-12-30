@@ -1,0 +1,13 @@
+/* Import order matters: tokens and base styles first, component styles next,
+   and responsive overrides last. */
+@import './variables.css';
+@import './global.css';
+@import './header.css';
+@import './hero.css';
+@import './home.css';
+@import './properties.css';
+@import './footer.css';
+@import './favourites.css';
+@import './about.css';
+@import './contact.css';
+@import './responsive.css';

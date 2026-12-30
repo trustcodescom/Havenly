@@ -1,0 +1,135 @@
+/* HEADER AND NAVIGATION */
+
+.header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+
+  transition: transform 0.3s ease;
+}
+
+/* HIDE HEADER */
+.header-hidden {
+  transform: translateY(-100%);
+}
+.header-container {
+  max-width: 1280px;
+  height: 82px;
+  margin: auto;
+  padding: 0 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: "Playfair Display", serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav a {
+  font-size: 14px;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.nav a:hover,
+.nav a.router-link-active {
+  color: var(--accent);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  font-size: 14px;
+}
+
+.contact-btn {
+  background: var(--primary);
+  color: white;
+  padding: 13px 21px;
+  font-size: 13px;
+  transition: background 0.2s ease;
+}
+
+.contact-btn:hover {
+  background: var(--accent);
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 24px;
+  height: 2px;
+  background: var(--primary);
+}
+
+/* ACTIVE NAVIGATION */
+
+.nav a.router-link-active {
+  color: var(--accent);
+}
+
+.nav a {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav a::after {
+  content: '';
+
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+
+  width: 0;
+  height: 2px;
+
+  background: var(--accent);
+
+  transition: width 0.3s ease;
+}
+
+.nav a:hover::after,
+.nav a.router-link-active::after {
+  width: 100%;
+}
+
+
+/* FAVOURITES LINK */
+
+.favourites-link {
+  color: var(--primary);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.favourites-link:hover,
+.favourites-link.router-link-active {
+  color: var(--accent);
+}
