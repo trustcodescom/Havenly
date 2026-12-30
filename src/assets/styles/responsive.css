@@ -24,7 +24,12 @@
 
 }
 
-
+@media (max-width: 768px) {
+  .header {
+    position: relative;
+    top: auto;
+  }
+}
 @media (max-width: 700px) {
 
   .header-container {
@@ -68,12 +73,12 @@
 @media (max-width: 768px) {
 
   .hero {
-    height: 550px;
+    height: 900px;
   }
 
-  .hero-content {
-    padding: 0 22px;
-  }
+.hero-content {
+  padding: 20px 22px 50px;
+}
 
   .hero-label {
     font-size: 10px;
