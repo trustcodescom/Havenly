@@ -1,6 +1,8 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { properties } from '../data/properties.js'
+import { ref, computed, onMounted } from 'vue'
+import { loadPropertyRecords, propertyRecords } from '../data/propertyRepository.js'
+import { imageSrcSet, imageUrl } from '../utils/images.js'
+import { propertyPath } from '../utils/property.js'
 
 // GET SAVED FAVOURITES
 const getSavedFavourites = () => {
@@ -14,10 +16,11 @@ const getSavedFavourites = () => {
 }
 
 const favourites = ref(getSavedFavourites())
+onMounted(loadPropertyRecords)
 
 // GET PROPERTY DETAILS
 const favouriteProperties = computed(() => {
-  return properties.filter(property =>
+  return propertyRecords.value.filter(property =>
     favourites.value.includes(property.id)
   )
 })
@@ -28,10 +31,11 @@ const removeFavourite = (propertyId) => {
     id => id !== propertyId
   )
 
-  localStorage.setItem(
-    'havenly-favourites',
-    JSON.stringify(favourites.value)
-  )
+  try {
+    localStorage.setItem('havenly-favourites', JSON.stringify(favourites.value))
+  } catch {
+    // Keep the in-memory collection available when browser storage is blocked.
+  }
 }
 </script>
 
@@ -85,12 +89,18 @@ const removeFavourite = (propertyId) => {
           <div class="property-image">
 
             <RouterLink
-              :to="`/properties/${property.id}`"
+              :to="propertyPath(property)"
               class="property-image-link"
             >
               <img
-                :src="property.image"
-                :alt="property.name"
+                :src="imageUrl(property.image, 800, 600)"
+                :srcset="imageSrcSet(property.image, [400, 800, 1200], 600)"
+                sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) 45vw, 30vw"
+                :alt="`${property.name}, ${property.location}`"
+                width="800"
+                height="600"
+                loading="lazy"
+                decoding="async"
               >
             </RouterLink>
 
@@ -98,7 +108,8 @@ const removeFavourite = (propertyId) => {
               type="button"
               class="favourite-btn active"
               @click="removeFavourite(property.id)"
-              aria-label="Remove from favourites"
+              :aria-label="`Remove ${property.name} from favourites`"
+              aria-pressed="true"
               title="Remove from favourites"
             >
               ♥
@@ -113,7 +124,7 @@ const removeFavourite = (propertyId) => {
 
           <!-- PROPERTY INFORMATION -->
           <RouterLink
-            :to="`/properties/${property.id}`"
+            :to="propertyPath(property)"
             class="property-info property-info-link"
           >
 
@@ -151,7 +162,7 @@ const removeFavourite = (propertyId) => {
         class="favourites-empty"
       >
 
-        <div class="empty-icon">
+        <div class="empty-icon" aria-hidden="true">
           ♡
         </div>
 

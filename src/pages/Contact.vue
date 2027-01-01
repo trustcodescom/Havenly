@@ -1,5 +1,19 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { loadSiteContent, siteContent } from '../data/siteContent.js'
+import { imageSrcSet, imageUrl } from '../utils/images.js'
+
+const contact = computed(() => siteContent.value.contactPage)
+const socialLinks = computed(() => contact.value.socialLinks.filter((item) => {
+  try { return new URL(item.url).protocol === 'https:' } catch { return false }
+}))
+const phoneHref = computed(() => `tel:${contact.value.phone.replace(/[^+\d]/g, '')}`)
+const emailHref = computed(() => `mailto:${contact.value.email}`)
+const safeMapUrl = computed(() => {
+  try { return new URL(contact.value.mapUrl).protocol === 'https:' ? contact.value.mapUrl : '' } catch { return '' }
+})
+
+onMounted(loadSiteContent)
 
 const form = ref({
   name: '',
@@ -30,12 +44,9 @@ const submitForm = () => {
     <!-- CONTACT HERO -->
     <section class="contact-hero">
       <div class="contact-hero-content">
-        <span>GET IN TOUCH</span>
-        <h1>Let's Start a Conversation.</h1>
-        <p>
-          Have questions about a property or need assistance?
-          We're here to help you take the next step.
-        </p>
+        <span>{{ contact.heroEyebrow }}</span>
+        <h1>{{ contact.heroTitle }}</h1>
+        <p>{{ contact.heroDescription }}</p>
       </div>
     </section>
 
@@ -44,60 +55,53 @@ const submitForm = () => {
 
       <!-- CONTACT INFORMATION -->
       <div class="contact-information">
-        <span class="contact-label">CONTACT INFORMATION</span>
-        <h2>We'd Love to Hear From You.</h2>
+        <span class="contact-label">{{ contact.informationEyebrow }}</span>
+        <h2>{{ contact.informationTitle }}</h2>
 
-        <p class="contact-intro">
-          Whether you're looking to buy, rent or simply learn more
-          about our services, reach out to us.
-        </p>
+        <p class="contact-intro">{{ contact.informationDescription }}</p>
 
         <div class="contact-info-list">
 
           <div class="contact-info-item">
-            <div class="contact-info-icon">✉</div>
+            <div class="contact-info-icon" aria-hidden="true">✉</div>
             <div>
-              <span>Email Address</span>
-              <a href="mailto:hello@havenly.com">
-                hello@havenly.com
-              </a>
+              <span>{{ contact.emailLabel }}</span>
+              <a :href="emailHref">{{ contact.email }}</a>
             </div>
           </div>
 
           <div class="contact-info-item">
-            <div class="contact-info-icon">☎</div>
+            <div class="contact-info-icon" aria-hidden="true">☎</div>
             <div>
-              <span>Phone Number</span>
-              <a href="tel:+2348012345678">
-                +234 801 234 5678
-              </a>
+              <span>{{ contact.phoneLabel }}</span>
+              <a :href="phoneHref">{{ contact.phone }}</a>
             </div>
           </div>
 
           <div class="contact-info-item">
-            <div class="contact-info-icon">⌖</div>
+            <div class="contact-info-icon" aria-hidden="true">⌖</div>
             <div>
-              <span>Office Location</span>
-              <p>Victoria Island, Lagos, Nigeria</p>
+              <span>{{ contact.officeLabel }}</span>
+              <p>{{ contact.officeAddress }}</p>
             </div>
           </div>
 
           <div class="contact-info-item">
-            <div class="contact-info-icon">◷</div>
+            <div class="contact-info-icon" aria-hidden="true">◷</div>
             <div>
-              <span>Working Hours</span>
-              <p>Monday - Friday, 9:00 AM - 5:00 PM</p>
+              <span>{{ contact.hoursLabel }}</span>
+              <p v-for="hours in contact.businessHours" :key="hours">{{ hours }}</p>
             </div>
           </div>
 
         </div>
 
-        <div class="contact-socials">
-          <span>FOLLOW US</span>
+        <div v-if="socialLinks.length" class="contact-socials">
+          <span>{{ contact.socialEyebrow }}</span>
           <div>
-            <a href="#" aria-label="Instagram">IG</a>
-            <a href="#" aria-label="Facebook">FB</a>
-            <a href="#" aria-label="LinkedIn">IN</a>
+            <a v-for="social in socialLinks" :key="social.name" :href="social.url" :aria-label="social.name" target="_blank" rel="noopener noreferrer">
+              {{ social.shortLabel }}
+            </a>
           </div>
         </div>
       </div>
@@ -105,20 +109,22 @@ const submitForm = () => {
       <!-- CONTACT FORM -->
       <div class="contact-form-container">
         <div class="contact-form-heading">
-          <span>LEAVE US A MESSAGE</span>
-          <h2>Send an Enquiry</h2>
-          <p>Fill in the form below and we'll get back to you.</p>
+          <span>{{ contact.formEyebrow }}</span>
+          <h2>{{ contact.formTitle }}</h2>
+          <p>{{ contact.formDescription }}</p>
         </div>
 
-        <form class="contact-form" @submit.prevent="submitForm">
+        <form class="contact-form" @submit.prevent="submitForm" @input="submitted = false">
 
           <div class="contact-form-row">
             <div class="form-group">
               <label for="contact-name">Full Name</label>
               <input
                 id="contact-name"
+                name="name"
                 v-model="form.name"
                 type="text"
+                autocomplete="name"
                 placeholder="Your full name"
                 required
               >
@@ -128,8 +134,10 @@ const submitForm = () => {
               <label for="contact-email">Email Address</label>
               <input
                 id="contact-email"
+                name="email"
                 v-model="form.email"
                 type="email"
+                autocomplete="email"
                 placeholder="Your email address"
                 required
               >
@@ -141,8 +149,10 @@ const submitForm = () => {
               <label for="contact-phone">Phone Number</label>
               <input
                 id="contact-phone"
+                name="phone"
                 v-model="form.phone"
                 type="tel"
+                autocomplete="tel"
                 placeholder="Your phone number"
               >
             </div>
@@ -151,14 +161,12 @@ const submitForm = () => {
               <label for="contact-subject">Subject</label>
               <select
                 id="contact-subject"
+                name="subject"
                 v-model="form.subject"
                 required
               >
                 <option value="" disabled>Select a subject</option>
-                <option>Buying a Property</option>
-                <option>Renting a Property</option>
-                <option>Property Listing</option>
-                <option>General Enquiry</option>
+                <option v-for="subject in contact.formSubjects" :key="subject">{{ subject }}</option>
               </select>
             </div>
           </div>
@@ -167,6 +175,7 @@ const submitForm = () => {
             <label for="contact-message">Your Message</label>
             <textarea
               id="contact-message"
+              name="message"
               v-model="form.message"
               rows="5"
               placeholder="Tell us how we can help..."
@@ -178,8 +187,8 @@ const submitForm = () => {
             Send Message <span>↗</span>
           </button>
 
-          <p v-if="submitted" class="contact-success">
-            Thank you! Your message has been received in this demo.
+          <p v-if="submitted" class="contact-success" role="status" aria-live="polite">
+            {{ contact.formSuccessMessage }}
           </p>
 
         </form>
@@ -191,20 +200,33 @@ const submitForm = () => {
     <section class="contact-location">
       <div class="location-heading">
         <span class="contact-label">FIND US</span>
-        <h2>Our Office Location</h2>
-        <p>Visit us in the heart of Lagos.</p>
+        <h2>{{ contact.mapHeading }}</h2>
+        <p>{{ contact.mapDescription }}</p>
       </div>
 
       <div class="location-placeholder">
+        <img
+          v-if="contact.mapImage"
+          class="location-background-image"
+          :src="imageUrl(contact.mapImage, 1400, 700, 76)"
+          :srcset="imageSrcSet(contact.mapImage, [700, 1000, 1400], 700, 76)"
+          sizes="(max-width: 1200px) 90vw, 1200px"
+          alt=""
+          width="1400"
+          height="700"
+          loading="lazy"
+          decoding="async"
+        >
         <div class="location-placeholder-content">
           <span>⌖</span>
           <h3>HAVENLY</h3>
-          <p>Victoria Island, Lagos, Nigeria</p>
+          <p>{{ contact.officeAddress }}</p>
           <a
-            href="https://www.google.com/maps/search/?api=1&query=Victoria+Island+Lagos+Nigeria"
+            v-if="safeMapUrl"
+            :href="safeMapUrl"
             target="_blank"
             rel="noopener noreferrer"
-          >
+        >
             View on Google Maps ↗
           </a>
         </div>
@@ -213,15 +235,12 @@ const submitForm = () => {
 
     <!-- CONTACT CTA -->
     <section class="contact-cta">
-      <span>YOUR NEXT CHAPTER STARTS HERE</span>
-      <h2>Ready to Find Your Place?</h2>
-      <p>
-        Explore our collection of properties and discover
-        a space that feels like home.
-      </p>
+      <span>{{ contact.ctaEyebrow }}</span>
+      <h2>{{ contact.ctaTitle }}</h2>
+      <p>{{ contact.ctaDescription }}</p>
 
       <RouterLink to="/properties" class="contact-cta-btn">
-        Explore Properties ↗
+        {{ contact.ctaButtonLabel }} ↗
       </RouterLink>
     </section>
 

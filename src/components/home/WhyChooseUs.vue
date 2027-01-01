@@ -1,43 +1,41 @@
+<script setup>
+import { computed } from 'vue'
+import { imageSrcSet, imageUrl } from '../../utils/images.js'
+import { siteContent } from '../../data/siteContent.js'
+
+const home = computed(() => siteContent.value.homePage)
+const image = computed(() => home.value.benefitsImage)
+</script>
+
 <template>
   <section class="why-choose">
 
     <div class="why-image">
       <img
-        src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000"
+        :src="imageUrl(image, 1000, 750)"
+        :srcset="imageSrcSet(image, [500, 800, 1000], 750)"
+        sizes="(max-width: 700px) calc(100vw - 40px), 45vw"
         alt="Beautiful modern luxury home interior"
+        width="1000"
+        height="750"
+        loading="lazy"
+        decoding="async"
       />
     </div>
 
     <div class="why-content">
 
-      <span class="section-label">THE HAVENLY EXPERIENCE</span>
+      <span class="section-label">{{ home.benefitsEyebrow }}</span>
 
-      <h2>
-        Finding Your Next Home
-        Should Feel <span>Effortless.</span>
-      </h2>
+      <h2>{{ home.benefitsTitle }} <span>{{ home.benefitsTitleAccent }}</span></h2>
 
-      <p>
-        Finding the right property is more than just a search.
-        It's about discovering a space where your next chapter
-        begins. We're here to make that journey simpler.
-      </p>
+      <p>{{ home.benefitsDescription }}</p>
 
       <div class="why-features">
 
-        <div class="why-feature">
-          <h3>01. Carefully Selected Properties</h3>
-          <p>Explore properties selected with quality and comfort in mind.</p>
-        </div>
-
-        <div class="why-feature">
-          <h3>02. Simple Property Discovery</h3>
-          <p>Find properties that match your location and preferences.</p>
-        </div>
-
-        <div class="why-feature">
-          <h3>03. A Better Search Experience</h3>
-          <p>Discover your next home through a smooth and convenient experience.</p>
+        <div v-for="(feature, index) in home.benefits" :key="feature.title" class="why-feature">
+          <h3>{{ String(index + 1).padStart(2, '0') }}. {{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
         </div>
 
       </div>

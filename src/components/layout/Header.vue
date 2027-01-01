@@ -1,127 +1,52 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { loadSiteContent, siteContent } from '../../data/siteContent.js'
 
 const menuOpen = ref(false)
-const headerHidden = ref(false)
-
-let lastScrollY = 0
-
-const closeMenu = () => {
-  menuOpen.value = false
-}
-
-const handleScroll = () => {
-  const currentScrollY = window.scrollY
-
-  // Always show header at the top
-  if (currentScrollY <= 50) {
-    headerHidden.value = false
-    lastScrollY = currentScrollY
-    return
-  }
-
-  // Scrolling down: hide header
-  if (currentScrollY > lastScrollY) {
-    headerHidden.value = true
-  }
-
-  // Scrolling up: show header
-  else if (currentScrollY < lastScrollY) {
-    headerHidden.value = false
-  }
-
-  lastScrollY = currentScrollY
-}
-
-onMounted(() => {
-  window.addEventListener('scroll', handleScroll, { passive: true })
-})
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-})
+const closeMenu = () => { menuOpen.value = false }
+const settings = computed(() => siteContent.value.siteSettings)
+onMounted(loadSiteContent)
 </script>
 
 <template>
   <header class="header">
     <div class="header-container">
-
-      <!-- LOGO -->
-      <RouterLink
-        to="/"
-        class="logo"
-        @click="closeMenu"
-      >
-        HAVENLY<span>.</span>
+      <RouterLink to="/" class="logo" @click="closeMenu">
+        {{ settings.brandName }}<span>.</span>
       </RouterLink>
 
-
-      <!-- NAVIGATION -->
-      <nav :class="['nav', { 'nav-open': menuOpen }]">
-
-        <RouterLink
-          to="/"
-          @click="closeMenu"
-        >
-          Home
-        </RouterLink>
-
-        <RouterLink
-          to="/properties"
-          @click="closeMenu"
-        >
-          Properties
-        </RouterLink>
-
-        <RouterLink
-          to="/about"
-          @click="closeMenu"
-        >
-          About
-        </RouterLink>
-
-        <RouterLink
-          to="/contact"
-          @click="closeMenu"
-        >
-          Contact
-        </RouterLink>
-
+      <nav
+        id="primary-navigation"
+        :class="['nav', { 'nav-open': menuOpen }]"
+        aria-label="Primary navigation"
+        @keydown.esc="closeMenu"
+      >
+        <RouterLink to="/" @click="closeMenu">{{ settings.homeLabel }}</RouterLink>
+        <RouterLink to="/properties" @click="closeMenu">{{ settings.propertiesLabel }}</RouterLink>
+        <RouterLink to="/about" @click="closeMenu">{{ settings.aboutLabel }}</RouterLink>
+        <RouterLink to="/blog" @click="closeMenu">{{ settings.blogLabel }}</RouterLink>
+        <RouterLink to="/contact" @click="closeMenu">{{ settings.contactLabel }}</RouterLink>
+        <RouterLink to="/favourites" class="mobile-favourites-link" @click="closeMenu">{{ settings.favouritesLabel }}</RouterLink>
       </nav>
 
-
-      <!-- HEADER ACTIONS -->
       <div class="header-actions">
-
-        <RouterLink
-          to="/favourites"
-          class="favourites-link"
-        >
-          Favourites
-        </RouterLink>
-
-        <RouterLink
-          to="/contact"
-          class="contact-btn"
-        >
-          Get in Touch
-        </RouterLink>
-
+        <RouterLink to="/favourites" class="favourites-link">{{ settings.favouritesLabel }}</RouterLink>
+        <RouterLink to="/contact" class="contact-btn">{{ settings.contactButtonLabel }}</RouterLink>
       </div>
 
-
-      <!-- MOBILE MENU BUTTON -->
       <button
+        type="button"
         class="menu-toggle"
         @click="menuOpen = !menuOpen"
+        @keydown.esc="closeMenu"
         :aria-expanded="menuOpen"
-        aria-label="Toggle navigation"
+        aria-controls="primary-navigation"
+        :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
       >
         <span></span>
         <span></span>
         <span></span>
       </button>
-
     </div>
   </header>
 </template>

@@ -8,12 +8,6 @@
   background: var(--background);
   border-bottom: 1px solid var(--border);
 
-  transition: transform 0.3s ease;
-}
-
-/* HIDE HEADER */
-.header-hidden {
-  transform: translateY(-100%);
 }
 .header-container {
   max-width: 1280px;
@@ -34,7 +28,7 @@
 }
 
 .logo span {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .nav {
@@ -51,7 +45,7 @@
 
 .nav a:hover,
 .nav a.router-link-active {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .header-actions {
@@ -70,7 +64,7 @@
 }
 
 .contact-btn:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
 }
 
 .menu-toggle {
@@ -80,6 +74,14 @@
   border: none;
   background: none;
   cursor: pointer;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-favourites-link {
+  display: none;
 }
 
 .menu-toggle span {
@@ -91,7 +93,7 @@
 /* ACTIVE NAVIGATION */
 
 .nav a.router-link-active {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .nav a {
@@ -109,7 +111,7 @@
   width: 0;
   height: 2px;
 
-  background: var(--accent);
+  background: var(--accent-strong);
 
   transition: width 0.3s ease;
 }
@@ -131,5 +133,5 @@
 
 .favourites-link:hover,
 .favourites-link.router-link-active {
-  color: var(--accent);
+  color: var(--accent-strong);
 }

@@ -1,16 +1,19 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { properties } from '../data/properties.js'
+import { loadPropertyRecords, propertyRecords } from '../data/propertyRepository.js'
+import { imageSrcSet, imageUrl } from '../utils/images.js'
+import { propertyIdFromParam } from '../utils/property.js'
 
 const route = useRoute()
+onMounted(loadPropertyRecords)
 
 // GET PROPERTY ID
-const propertyId = computed(() => Number(route.params.id))
+const propertyId = computed(() => propertyIdFromParam(route.params.id))
 
 // FIND PROPERTY
 const property = computed(() => {
-  return properties.find(
+  return propertyRecords.value.find(
     item => item.id === propertyId.value
   )
 })
@@ -84,8 +87,14 @@ const changeImage = (image) => {
 
           <img
             :key="selectedImage"
-            :src="selectedImage"
-            :alt="property.name"
+            :src="imageUrl(selectedImage, 1400, 900)"
+            :srcset="imageSrcSet(selectedImage, [640, 960, 1400], 900)"
+            sizes="(max-width: 768px) 90vw, 88vw"
+            :alt="`${property.name} in ${property.location}`"
+            width="1400"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
           >
 
         </div>
@@ -108,9 +117,12 @@ const changeImage = (image) => {
           >
 
             <img
-              :src="image"
+              :src="imageUrl(image, 240, 160)"
               :alt="`${property.name} image ${index + 1}`"
+              width="240"
+              height="160"
               loading="lazy"
+              decoding="async"
             >
 
           </button>
@@ -181,7 +193,7 @@ const changeImage = (image) => {
             class="amenity-item"
           >
 
-            <span class="amenity-check">✓</span>
+            <span class="amenity-check" aria-hidden="true">✓</span>
             <span>{{ amenity }}</span>
 
           </div>
@@ -204,15 +216,18 @@ const changeImage = (image) => {
 
             <div class="agent-information">
             <img
-                :src="property.agent.image"
+                :src="imageUrl(property.agent.image, 300, 300)"
                 :alt="property.agent.name"
                 class="agent-image"
+                width="300"
+                height="300"
+                loading="lazy"
+                decoding="async"
             >
 
             <div>
                 <h3>{{ property.agent.name }}</h3>
                 <p>{{ property.agent.role }}</p>
-                <span>Agent ID: {{ property.agent.id }}</span>
             </div>
             </div>
 
@@ -236,7 +251,7 @@ const changeImage = (image) => {
     <!-- PROPERTY NOT FOUND -->
     <section v-else class="property-not-found">
 
-      <h2>Property Not Found</h2>
+      <h1>Property Not Found</h1>
 
       <p>The property you're looking for doesn't exist.</p>
 

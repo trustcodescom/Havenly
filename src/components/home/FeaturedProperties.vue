@@ -1,50 +1,24 @@
 <script setup>
-const properties = [
-  {
-    id: 1,
-    name: 'Modern Luxury Villa',
-    location: 'Lekki Phase 1, Lagos',
-    price: '₦185,000,000',
-    bedrooms: 5,
-    bathrooms: 4,
-    type: 'For Sale',
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800'
-  },
-  {
-    id: 2,
-    name: 'Contemporary Apartment',
-    location: 'Victoria Island, Lagos',
-    price: '₦8,500,000/year',
-    bedrooms: 3,
-    bathrooms: 3,
-    type: 'For Rent',
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800'
-  },
-  {
-    id: 3,
-    name: 'Elegant Family Home',
-    location: 'Maitama, Abuja',
-    price: '₦250,000,000',
-    bedrooms: 6,
-    bathrooms: 5,
-    type: 'For Sale',
-    image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800'
-  }
-]
+import { computed, onMounted } from 'vue'
+import { loadPropertyRecords, propertyRecords } from '../../data/propertyRepository.js'
+import { imageSrcSet, imageUrl } from '../../utils/images.js'
+import { propertyPath } from '../../utils/property.js'
+import { siteContent } from '../../data/siteContent.js'
+
+const properties = computed(() => propertyRecords.value.filter((property) => property.featured).slice(0, 3))
+const home = computed(() => siteContent.value.homePage)
+onMounted(loadPropertyRecords)
 </script>
 
 <template>
   <section class="featured-properties">
 
     <div class="section-heading">
-      <span>DISCOVER YOUR NEXT HOME</span>
+      <span>{{ home.featuredEyebrow }}</span>
 
-      <h2>Featured Properties</h2>
+      <h2>{{ home.featuredTitle }}</h2>
 
-      <p>
-        Explore a selection of exceptional properties
-        chosen to match your lifestyle.
-      </p>
+      <p>{{ home.featuredDescription }}</p>
     </div>
 
     <div class="property-grid">
@@ -55,13 +29,24 @@ const properties = [
         class="property-card"
       >
 
+        <RouterLink :to="propertyPath(property)" class="featured-card-link">
         <div class="property-image">
-          <img :src="property.image" :alt="property.name">
+          <img
+            :src="imageUrl(property.image, 800, 600)"
+            :srcset="imageSrcSet(property.image, [400, 800, 1200], 600)"
+            sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) 45vw, 30vw"
+            :alt="`${property.name}, ${property.location}`"
+            width="800"
+            height="600"
+            loading="lazy"
+            decoding="async"
+          >
 
           <span class="property-type">
-            {{ property.type }}
+            {{ property.listingType === 'buy' ? 'For Sale' : 'For Rent' }}
           </span>
         </div>
+        </RouterLink>
 
         <div class="property-info">
 
@@ -69,7 +54,7 @@ const properties = [
             {{ property.location }}
           </span>
 
-          <h3>{{ property.name }}</h3>
+          <h3><RouterLink :to="propertyPath(property)">{{ property.name }}</RouterLink></h3>
 
           <div class="property-details">
             <span>{{ property.bedrooms }} Bedrooms</span>
@@ -77,7 +62,7 @@ const properties = [
           </div>
 
           <div class="property-bottom">
-            <strong>{{ property.price }}</strong>
+            <strong>{{ property.priceLabel }}</strong>
           </div>
 
         </div>

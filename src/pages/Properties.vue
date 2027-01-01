@@ -1,19 +1,36 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { properties } from '../data/properties.js'
+import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { loadPropertyRecords, propertyRecords } from '../data/propertyRepository.js'
+import { imageSrcSet, imageUrl } from '../utils/images.js'
+import { propertyPath } from '../utils/property.js'
+import { propertyLocationOptions, propertyTypeOptions } from '../utils/propertyFilters.js'
+import { loadSiteContent, siteContent } from '../data/siteContent.js'
+
+const route = useRoute()
+const router = useRouter()
+const queryValue = (key) => typeof route.query[key] === 'string' ? route.query[key] : ''
+const locationOptions = computed(() => propertyLocationOptions(propertyRecords.value))
+const typeOptions = computed(() => propertyTypeOptions(propertyRecords.value))
+const pageContent = computed(() => siteContent.value.propertiesPage)
 
 // SEARCH FILTERS
-const selectedLocation = ref('')
-const selectedType = ref('')
-const selectedListing = ref('')
-const selectedSort = ref('featured')
+const selectedLocation = ref(queryValue('location'))
+const selectedType = ref(queryValue('type'))
+const selectedListing = ref(queryValue('listing'))
+const selectedSort = ref(queryValue('sort') || 'featured')
+
+onMounted(() => {
+  loadPropertyRecords()
+  loadSiteContent()
+})
 
 // PROPERTY LISTINGS SECTION
 const listingsSection = ref(null)
 
 // FILTER AND SORT PROPERTIES
 const filteredProperties = computed(() => {
-  let results = properties.filter((property) => {
+  let results = propertyRecords.value.filter((property) => {
 
     // LOCATION FILTER
     const matchesLocation =
@@ -55,10 +72,30 @@ const filteredProperties = computed(() => {
   return results
 })
 
+// Keep filters shareable and restore them when a URL is opened directly.
+watch(() => route.query, (query) => {
+  selectedLocation.value = typeof query.location === 'string' ? query.location : ''
+  selectedType.value = typeof query.type === 'string' ? query.type : ''
+  selectedListing.value = typeof query.listing === 'string' ? query.listing : ''
+  selectedSort.value = typeof query.sort === 'string' ? query.sort : 'featured'
+}, { deep: true })
+
+watch([selectedLocation, selectedType, selectedListing, selectedSort], ([location, type, listing, sort]) => {
+  const query = { ...route.query }
+  for (const [key, value] of Object.entries({ location, type, listing, sort })) {
+    if (!value || (key === 'sort' && value === 'featured')) delete query[key]
+    else query[key] = value
+  }
+
+  if (JSON.stringify(query) !== JSON.stringify(route.query)) {
+    router.replace({ path: route.path, query })
+  }
+}, { flush: 'post' })
+
 // SEARCH BUTTON
 const searchProperties = () => {
   listingsSection.value?.scrollIntoView({
-    behavior: 'smooth',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     block: 'start'
   })
 }
@@ -74,9 +111,10 @@ const clearFilters = () => {
 // FAVOURITES
 const getSavedFavourites = () => {
   try {
-    return JSON.parse(
+    const saved = JSON.parse(
       localStorage.getItem('havenly-favourites') || '[]'
     )
+    return Array.isArray(saved) ? saved.filter(Number.isInteger) : []
   } catch {
     return []
   }
@@ -94,10 +132,11 @@ const toggleFavourite = (propertyId) => {
     favourites.value.push(propertyId)
   }
 
-  localStorage.setItem(
-    'havenly-favourites',
-    JSON.stringify(favourites.value)
-  )
+  try {
+    localStorage.setItem('havenly-favourites', JSON.stringify(favourites.value))
+  } catch {
+    // Keep the current page usable if browser storage is disabled.
+  }
 }
 </script>
 
@@ -110,14 +149,11 @@ const toggleFavourite = (propertyId) => {
 
       <div class="properties-hero-content">
 
-        <span>EXPLORE HAVENLY</span>
+        <span>{{ pageContent.heroEyebrow }}</span>
 
-        <h1>Find a Property That Feels Like Home.</h1>
+        <h1>{{ pageContent.heroTitle }}</h1>
 
-        <p>
-          Discover exceptional homes, apartments and spaces
-          across Nigeria.
-        </p>
+        <p>{{ pageContent.heroDescription }}</p>
 
       </div>
 
@@ -132,14 +168,12 @@ const toggleFavourite = (propertyId) => {
         <!-- LOCATION -->
         <div class="search-field">
 
-          <label for="location">Location</label>
+          <label for="property-location">Location</label>
 
-          <select id="location" v-model="selectedLocation">
+          <select id="property-location" v-model="selectedLocation">
 
             <option value="">All Locations</option>
-            <option value="lagos">Lagos</option>
-            <option value="abuja">Abuja</option>
-            <option value="port-harcourt">Port Harcourt</option>
+            <option v-for="option in locationOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
 
           </select>
 
@@ -153,11 +187,8 @@ const toggleFavourite = (propertyId) => {
 
           <select id="property-type" v-model="selectedType">
 
-            <option value="apartment">Apartment</option>
-            <option value="duplex">Duplex</option>
-            <option value="detached">Detached House</option>
-            <option value="land">Land</option>
-            <option value="commercial">Commercial Property</option>
+            <option value="">All Property Types</option>
+            <option v-for="option in typeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
 
           </select>
 
@@ -167,9 +198,9 @@ const toggleFavourite = (propertyId) => {
         <!-- LISTING TYPE -->
         <div class="search-field">
 
-          <label for="listing-type">Listing Type</label>
+          <label for="property-listing-type">Listing Type</label>
 
-          <select id="listing-type" v-model="selectedListing">
+          <select id="property-listing-type" v-model="selectedListing">
 
             <option value="">Buy or Rent</option>
             <option value="buy">Buy</option>
@@ -217,12 +248,12 @@ const toggleFavourite = (propertyId) => {
 
         <div>
 
-          <span>EXPLORE OUR COLLECTION</span>
+          <span>{{ pageContent.listingsEyebrow }}</span>
 
-          <h2>Available Properties</h2>
+          <h2>{{ pageContent.listingsTitle }}</h2>
 
-          <p>
-            {{ filteredProperties.length }} Properties Found
+          <p aria-live="polite" aria-atomic="true">
+            {{ filteredProperties.length }} {{ filteredProperties.length === 1 ? 'Property' : 'Properties' }} Found
           </p>
 
         </div>
@@ -271,26 +302,31 @@ const toggleFavourite = (propertyId) => {
           <div class="property-image">
 
             <RouterLink
-              :to="`/properties/${property.id}`"
+              :to="propertyPath(property)"
               class="property-image-link"
             >
               <img
-                :src="property.image"
-                :alt="property.name"
+                :src="imageUrl(property.image, 800, 600)"
+                :srcset="imageSrcSet(property.image, [400, 800, 1200], 600)"
+                sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 900px) 45vw, 30vw"
+                :alt="`${property.name}, ${property.location}`"
+                width="800"
+                height="600"
                 loading="lazy"
+                decoding="async"
               >
             </RouterLink>
 
             <!-- FAVOURITE BUTTON -->
             <button
+              type="button"
               class="favourite-btn"
               :class="{ active: favourites.includes(property.id) }"
               @click="toggleFavourite(property.id)"
               :aria-label="
-                favourites.includes(property.id)
-                  ? 'Remove from favourites'
-                  : 'Add to favourites'
+                `${favourites.includes(property.id) ? 'Remove' : 'Add'} ${property.name} ${favourites.includes(property.id) ? 'from' : 'to'} favourites`
               "
+              :aria-pressed="favourites.includes(property.id)"
             >
               {{ favourites.includes(property.id) ? '♥' : '♡' }}
             </button>
@@ -305,7 +341,7 @@ const toggleFavourite = (propertyId) => {
 
           <!-- PROPERTY INFORMATION -->
           <RouterLink
-            :to="`/properties/${property.id}`"
+            :to="propertyPath(property)"
             class="property-info property-info-link"
           >
 
@@ -316,10 +352,11 @@ const toggleFavourite = (propertyId) => {
             <h3>{{ property.name }}</h3>
 
             <div class="property-details">
-
-              <span>{{ property.bedrooms }} Bedrooms</span>
-
-              <span>{{ property.bathrooms }} Bathrooms</span>
+              <template v-if="property.bedrooms || property.bathrooms">
+                <span>{{ property.bedrooms }} Bedrooms</span>
+                <span>{{ property.bathrooms }} Bathrooms</span>
+              </template>
+              <span v-else>{{ property.type }}</span>
 
             </div>
 

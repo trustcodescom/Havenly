@@ -1,24 +1,16 @@
+<script setup>
+import { computed } from 'vue'
+import { siteContent } from '../../data/siteContent.js'
+
+const stats = computed(() => siteContent.value.homePage.stats)
+</script>
+
 <template>
   <section class="stats-section">
 
-    <div class="stat-item">
-      <h2>500<span>+</span></h2>
-      <p>Properties Listed</p>
-    </div>
-
-    <div class="stat-item">
-      <h2>12<span>+</span></h2>
-      <p>Locations Covered</p>
-    </div>
-
-    <div class="stat-item">
-      <h2>350<span>+</span></h2>
-      <p>Happy Clients</p>
-    </div>
-
-    <div class="stat-item">
-      <h2>5<span>+</span></h2>
-      <p>Years of Experience</p>
+    <div v-for="stat in stats" :key="stat.label" class="stat-item">
+      <h2>{{ stat.value }}</h2>
+      <p>{{ stat.label }}</p>
     </div>
 
   </section>

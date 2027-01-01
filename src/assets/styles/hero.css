@@ -95,7 +95,6 @@
 .search-field select {
   width: 100%;
   border: none;
-  outline: none;
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -114,5 +113,5 @@
 }
 
 .search-btn:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
 }

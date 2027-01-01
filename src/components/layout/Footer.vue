@@ -1,3 +1,12 @@
+<script setup>
+import { computed, onMounted } from 'vue'
+import { loadSiteContent, siteContent } from '../../data/siteContent.js'
+
+const settings = computed(() => siteContent.value.siteSettings)
+const safeInternalPath = (path) => typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : '/'
+onMounted(loadSiteContent)
+</script>
+
 <template>
   <footer class="footer">
 
@@ -6,51 +15,48 @@
       <!-- BRAND -->
       <div class="footer-brand">
         <RouterLink to="/" class="footer-logo">
-          HAVENLY<span>.</span>
+          {{ settings.brandName }}<span>.</span>
         </RouterLink>
 
         <p>
-          Discover exceptional properties and find
-          a place that feels like home.
+          {{ settings.footerDescription }}
         </p>
       </div>
 
       <!-- QUICK LINKS -->
       <div class="footer-column">
-        <h3>Quick Links</h3>
+        <h3>{{ settings.quickLinksTitle }}</h3>
 
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/properties">Properties</RouterLink>
-        <RouterLink to="/about">About Us</RouterLink>
-        <RouterLink to="/contact">Contact</RouterLink>
+        <RouterLink v-for="link in settings.quickLinks" :key="`${link.path}-${link.label}`" :to="safeInternalPath(link.path)">
+          {{ link.label }}
+        </RouterLink>
       </div>
 
       <!-- PROPERTY LINKS -->
       <div class="footer-column">
-        <h3>Explore</h3>
+        <h3>{{ settings.exploreLinksTitle }}</h3>
 
-        <RouterLink to="/properties">Properties for Sale</RouterLink>
-        <RouterLink to="/properties">Properties for Rent</RouterLink>
-        <RouterLink to="/properties">Apartments</RouterLink>
-        <RouterLink to="/properties">Luxury Homes</RouterLink>
+        <RouterLink v-for="link in settings.exploreLinks" :key="`${link.path}-${link.label}`" :to="safeInternalPath(link.path)">
+          {{ link.label }}
+        </RouterLink>
       </div>
 
       <!-- CONTACT -->
       <div class="footer-column">
         <h3>Get in Touch</h3>
 
-        <p>Lagos, Nigeria</p>
-        <p>hello@havenly.com</p>
-        <p>+234 800 000 0000</p>
+        <p>{{ settings.footerLocation }}</p>
+        <a :href="`mailto:${settings.footerEmail}`">{{ settings.footerEmail }}</a>
+        <a :href="`tel:${settings.footerPhone.replace(/[^+\d]/g, '')}`">{{ settings.footerPhone }}</a>
       </div>
 
     </div>
 
     <!-- BOTTOM -->
     <div class="footer-bottom">
-      <p>© 2026 Havenly. All rights reserved.</p>
+      <p>{{ settings.copyrightText }}</p>
 
-      <p>Find a place to call home.</p>
+      <p>{{ settings.footerTagline }}</p>
     </div>
 
   </footer>

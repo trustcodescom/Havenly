@@ -59,6 +59,10 @@
     display: flex;
   }
 
+  .nav .mobile-favourites-link {
+    display: block;
+  }
+
   .header-actions {
     display: none;
   }

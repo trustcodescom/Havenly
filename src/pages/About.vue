@@ -1,47 +1,28 @@
 <script setup>
-const values = [
-  {
-    number: '01',
-    title: 'Trust & Integrity',
-    description: 'We believe every property decision should be built on honesty and transparency.'
-  },
-  {
-    number: '02',
-    title: 'Customer First',
-    description: 'Your needs come first. We focus on helping you find the right property.'
-  },
-  {
-    number: '03',
-    title: 'Excellence',
-    description: 'We are committed to delivering a quality property discovery experience.'
-  },
-  {
-    number: '04',
-    title: 'Innovation',
-    description: 'We use modern technology to make discovering properties simpler.'
-  }
-]
+import { computed, onMounted } from 'vue'
+import { siteContent, loadSiteContent } from '../data/siteContent.js'
+import { imageSrcSet, imageUrl } from '../utils/images.js'
+
+const about = computed(() => siteContent.value.aboutPage)
+onMounted(loadSiteContent)
 </script>
 
 <template>
   <main class="about-page">
     <section class="about-hero">
       <div class="about-hero-content">
-        <span>ABOUT HAVENLY</span>
+        <span>{{ about.heroEyebrow }}</span>
 
         <h1>
-          A Better Way to Find
+          {{ about.heroTitleFirstLine }}
           <br>
-          Where You Belong.
+          {{ about.heroTitleSecondLine }}
         </h1>
 
-        <p>
-          We're making property discovery simpler, more transparent
-          and more accessible for everyone.
-        </p>
+        <p>{{ about.heroDescription }}</p>
 
         <RouterLink to="/properties" class="about-hero-btn">
-          Explore Properties <span>↗</span>
+          {{ about.heroButtonLabel }} <span>↗</span>
         </RouterLink>
       </div>
     </section>
@@ -50,39 +31,29 @@ const values = [
     <section class="about-story">
       <div class="about-story-image">
         <img
-          src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200"
-          alt="Modern residential property"
+          :src="imageUrl(about.storyImage, 1200, 800)"
+          :srcset="imageSrcSet(about.storyImage, [600, 900, 1200], 800)"
+          sizes="(max-width: 700px) 90vw, 45vw"
+          :alt="about.storyImageAlt"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
         >
       </div>
 
       <div class="about-story-content">
-        <span class="about-label">OUR STORY</span>
+        <span class="about-label">{{ about.storyEyebrow }}</span>
 
         <h2>
-          More Than Just
-          <span>Finding a Property.</span>
+          {{ about.storyTitle }}
+          <span>{{ about.storyTitleAccent }}</span>
         </h2>
 
-        <p>
-          Finding the right property is one of life's most important
-          decisions. At HAVENLY, we believe the process should feel
-          exciting, straightforward and rewarding.
-        </p>
-
-        <p>
-          We created a platform where people can discover properties,
-          explore different locations and connect with property
-          professionals in one convenient place.
-        </p>
-
-        <p>
-          Whether you're searching for your first apartment, a family
-          home or an investment opportunity, HAVENLY is designed to
-          help you take the next step with confidence.
-        </p>
+        <p v-for="(paragraph, index) in about.storyParagraphs" :key="index">{{ paragraph }}</p>
 
         <RouterLink to="/properties" class="about-text-link">
-          Discover our properties →
+          {{ about.storyLinkLabel }} →
         </RouterLink>
       </div>
     </section>
@@ -90,33 +61,24 @@ const values = [
     <!-- MISSION AND VISION -->
     <section class="about-purpose">
       <div class="purpose-heading">
-        <span class="about-label">WHAT DRIVES US</span>
-        <h2>Our Purpose</h2>
-        <p>
-          Everything we do is guided by a simple belief:
-          finding a place to belong should be easier.
-        </p>
+        <span class="about-label">{{ about.purposeEyebrow }}</span>
+        <h2>{{ about.purposeTitle }}</h2>
+        <p>{{ about.purposeDescription }}</p>
       </div>
 
       <div class="purpose-grid">
         <article class="purpose-card">
-          <div class="purpose-icon">◎</div>
-          <span>OUR MISSION</span>
-          <h3>Making Property Discovery Easier.</h3>
-          <p>
-            Our mission is to simplify property discovery by connecting
-            people with spaces that match their needs and aspirations.
-          </p>
+          <div class="purpose-icon" aria-hidden="true">◎</div>
+          <span>{{ about.missionEyebrow }}</span>
+          <h3>{{ about.missionTitle }}</h3>
+          <p>{{ about.missionDescription }}</p>
         </article>
 
         <article class="purpose-card">
-          <div class="purpose-icon">◇</div>
-          <span>OUR VISION</span>
-          <h3>Creating Better Ways to Find Home.</h3>
-          <p>
-            We envision a real estate experience where everyone can
-            explore opportunities and make informed decisions.
-          </p>
+          <div class="purpose-icon" aria-hidden="true">◇</div>
+          <span>{{ about.visionEyebrow }}</span>
+          <h3>{{ about.visionTitle }}</h3>
+          <p>{{ about.visionDescription }}</p>
         </article>
       </div>
     </section>
@@ -125,19 +87,16 @@ const values = [
     <section class="about-values">
       <div class="values-heading">
         <div>
-          <span class="about-label">WHAT WE STAND FOR</span>
-          <h2>The Values Behind HAVENLY</h2>
+          <span class="about-label">{{ about.valuesEyebrow }}</span>
+          <h2>{{ about.valuesTitle }}</h2>
         </div>
 
-        <p>
-          Our values shape how we work, how we serve and how we
-          create meaningful property experiences.
-        </p>
+        <p>{{ about.valuesDescription }}</p>
       </div>
 
       <div class="values-grid">
         <article
-          v-for="value in values"
+          v-for="value in about.values"
           :key="value.number"
           class="value-card"
         >
@@ -149,24 +108,49 @@ const values = [
       </div>
     </section>
 
+    <section v-if="about.teamMembers.length" class="about-team">
+      <div class="team-heading">
+        <span class="about-label">{{ about.teamEyebrow }}</span>
+        <h2>{{ about.teamTitle }}</h2>
+        <p v-if="about.teamDescription">{{ about.teamDescription }}</p>
+      </div>
+      <div class="team-grid">
+        <article v-for="member in about.teamMembers" :key="member.name" class="team-card">
+          <img
+            v-if="member.photo"
+            :src="imageUrl(member.photo, 480, 480)"
+            :srcset="imageSrcSet(member.photo, [240, 360, 480], 480)"
+            sizes="(max-width: 600px) 80vw, (max-width: 900px) 42vw, 25vw"
+            :alt="member.name"
+            width="480"
+            height="480"
+            loading="lazy"
+            decoding="async"
+          >
+          <div class="team-card-copy">
+            <h3>{{ member.name }}</h3>
+            <span>{{ member.role }}</span>
+            <p v-if="member.bio">{{ member.bio }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- CTA -->
     <section class="about-cta">
       <div class="about-cta-content">
-        <span>YOUR NEXT CHAPTER STARTS HERE</span>
+        <span>{{ about.ctaEyebrow }}</span>
 
         <h2>
-          Somewhere Out There,
+          {{ about.ctaTitleFirstLine }}
           <br>
-          There's a Place for You.
+          {{ about.ctaTitleSecondLine }}
         </h2>
 
-        <p>
-          Explore our collection of properties and take the first
-          step towards finding your perfect space.
-        </p>
+        <p>{{ about.ctaDescription }}</p>
 
         <RouterLink to="/properties" class="about-cta-btn">
-          Find Your Property ↗
+          {{ about.ctaButtonLabel }} ↗
         </RouterLink>
       </div>
     </section>

@@ -3,61 +3,83 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import App from './App.vue'
 import './assets/styles/main.css'
+import { updatePageSeo } from './utils/seo.js'
+import { propertyIdFromParam, propertyPath } from './utils/property.js'
 
-// PAGES
-import Home from './pages/Home.vue'
-import Properties from './pages/Properties.vue'
-import PropertyDetails from './pages/PropertyDetails.vue'
-import Favourites from './pages/Favourites.vue'
-import About from './pages/About.vue'
-import Contact from './pages/Contact.vue'
-
-
-// ROUTES
 const routes = [
   {
     path: '/',
-    component: Home
+    name: 'home',
+    component: () => import('./pages/Home.vue'),
   },
   {
     path: '/properties',
-    component: Properties
+    name: 'properties',
+    component: () => import('./pages/Properties.vue'),
   },
   {
     path: '/properties/:id',
-    component: PropertyDetails
+    name: 'property-details',
+    component: () => import('./pages/PropertyDetails.vue'),
   },
   {
     path: '/favourites',
-    component: Favourites
+    name: 'favourites',
+    component: () => import('./pages/Favourites.vue'),
   },
   {
     path: '/about',
-    component: About
+    name: 'about',
+    component: () => import('./pages/About.vue'),
   },
   {
     path: '/contact',
-    component: Contact
-  }
+    name: 'contact',
+    component: () => import('./pages/Contact.vue'),
+  },
+  {
+    path: '/blog',
+    name: 'blog',
+    component: () => import('./pages/Blog.vue'),
+  },
+  {
+    path: '/blog/:slug',
+    name: 'blog-article',
+    component: () => import('./pages/BlogArticle.vue'),
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('./pages/NotFound.vue'),
+  },
 ]
 
-
-// ROUTER
 const router = createRouter({
   history: createWebHistory(),
   routes,
-
   scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
-    }
-
+    if (savedPosition) return savedPosition
     return { top: 0 }
-  }
+  },
 })
 
+router.beforeEach(async (to) => {
+  if (to.name !== 'property-details') return true
 
-// CREATE APP
-createApp(App)
-  .use(router)
-  .mount('#app')
+  const { loadPropertyRecords } = await import('./data/propertyRepository.js')
+  const properties = await loadPropertyRecords()
+  const property = properties.find((item) => item.id === propertyIdFromParam(to.params.id))
+  if (!property) return true
+
+  const canonicalPath = propertyPath(property)
+  if (to.path !== canonicalPath) {
+    return { path: canonicalPath, query: to.query, replace: true }
+  }
+  return true
+})
+
+router.afterEach((to) => {
+  updatePageSeo(to)
+})
+
+createApp(App).use(router).mount('#app')
